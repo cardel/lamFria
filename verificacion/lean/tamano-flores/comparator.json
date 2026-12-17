@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Solution.aristas_cerrada",
+    "Solution.nodos_cerrada",
+    "Solution.t_factorial",
+    "Solution.t_coincide_hasta_dos",
+    "Solution.t_sobreestima"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
