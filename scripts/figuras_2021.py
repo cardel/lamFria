@@ -2,11 +2,13 @@
 
 Uso:
     .venv/bin/python scripts/figuras_2021.py calcular [--procesos P] [--repeticiones R]
-    python3 scripts/figuras_2021.py graficar
+    .venv/bin/python scripts/figuras_2021.py graficar
+    .venv/bin/python scripts/figuras_2021.py todo
 
-``calcular`` necesita igraph y el núcleo ``lamfria``; ``graficar`` solo
-matplotlib y lee los CSV, así que cada paso puede correr con un intérprete
-distinto. ``todo`` hace los dos con el mismo intérprete.
+``calcular`` escribe los CSV con igraph y el núcleo ``lamfria``; ``graficar``
+lee los CSV y dibuja con matplotlib (extra ``figuras`` del proyecto,
+``pip install -e '.[figuras]'``); ``todo`` hace los dos pasos con el mismo
+intérprete.
 
 El experimento es el de ``legacy/2021``: doce redes de 2000 nodos (cuatro
 libres de escala, cuatro de mundo pequeño, cuatro aleatorias), tres ataques

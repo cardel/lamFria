@@ -5,13 +5,17 @@ El trabajo de 2020 y 2021 (sin publicar) está en `legacy/2021`; la rama `versio
 ## Cómo se regeneran
 
 ```bash
+.venv/bin/python -m pip install -e '.[figuras]'      # una vez: agrega matplotlib (o: uv pip install --python .venv/bin/python -e '.[figuras]')
 .venv/bin/python scripts/figuras_2021.py calcular   # igraph y lamfria; escribe figuras/2021/datos/*.csv
-python3 scripts/figuras_2021.py graficar            # matplotlib; lee los CSV y escribe figuras/2021/lamfria-N.{png,svg}
+.venv/bin/python scripts/figuras_2021.py graficar   # matplotlib; lee los CSV y escribe figuras/2021/lamfria-N.{png,svg}
+.venv/bin/python scripts/figuras_2021.py todo       # los dos pasos seguidos
 ```
 
-`calcular` reparte las 36 corridas (12 redes por 3 ataques) en procesos (`--procesos`, 12 por defecto) y acepta `--repeticiones` para bajar el costo de SandBox. `graficar` no importa igraph, así que puede correr con un intérprete que tenga matplotlib aunque no tenga el núcleo. Todas las semillas están fijas en el guion: la de cada red en `REDES` y la de cada ataque es `10 x semilla de la red + 1, 2 o 3`.
+La imagen de Docker también instala el extra `figuras`.
 
-El 17 de diciembre de 2026 la corrida completa, con las 20 repeticiones de 2021, tardó 466 s de reloj con 12 procesos (4520 s sumando las 36 corridas; la más larga, cercanía sobre mundo pequeño con p = 0,1, 306 s). El entorno `.venv` del proyecto no trae matplotlib, por eso `graficar` se corrió con el `python3` del sistema. Repetir una corrida (aleatoria de 8000 aristas, cercanía) dio las mismas cifras, y dos pasadas de `graficar` dieron SVG idénticos byte a byte.
+`calcular` reparte las 36 corridas (12 redes por 3 ataques) en procesos (`--procesos`, 12 por defecto) y acepta `--repeticiones` para bajar el costo de SandBox. Todas las semillas están fijas en el guion: la de cada red en `REDES` y la de cada ataque es `10 x semilla de la red + 1, 2 o 3`.
+
+El 17 de diciembre de 2026 la corrida completa, con las 20 repeticiones de 2021, tardó 466 s de reloj con 12 procesos (4520 s sumando las 36 corridas; la más larga, cercanía sobre mundo pequeño con p = 0,1, 306 s). Repetir una corrida (aleatoria de 8000 aristas, cercanía) dio las mismas cifras, y dos pasadas de `graficar` dieron SVG idénticos byte a byte.
 
 ## Parámetros
 

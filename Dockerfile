@@ -10,7 +10,7 @@ WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./
 COPY src/ src/
 COPY datos/redes/ datos/redes/
-RUN pip install . && mkdir -p /work && chown lamfria:lamfria /work
+RUN pip install '.[figuras]' && mkdir -p /work && chown lamfria:lamfria /work
 USER lamfria
 WORKDIR /work
 ENTRYPOINT ["lamfria"]
