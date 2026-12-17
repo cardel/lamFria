@@ -23,6 +23,7 @@ uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -e '.[de
 | `test_validacion_analitica.py` | validación | d_B de las (u,v)-flowers, del camino y de la malla periódica contra su valor teórico; las (1,v)-flowers no son fractales; reproducción de la tabla 4.5 (ver [validacion.md](validacion.md)) |
 | `test_heuristicas.py` | IA | función de evaluación calculada a mano; el genético mejora y respeta tamaños, se detiene por aburrimiento y repite con la semilla; la aptitud incremental del recocido coincide con la calculada de nuevo; el recocido supera al azar |
 | `test_robustez.py` | robustez | índice R exacto en un grafo completo, (N-1)/(2N), y en una estrella atacada por grado, (N-1)/N²; protocolo de 10 % por paso; las seis estrategias; el ataque por grado daña más que el aleatorio en una red libre de escala; D(q) tras cada paso |
+| `test_paralelo.py` | paralelismo | BCFS, BCC, SandBox (con matriz y por búsqueda en anchura), la matriz de distancias y las masas dan resultados idénticos con 1, 2 y todos los trabajos; orden de los resultados; valores de `trabajos` |
 | `test_cli.py` | línea de órdenes | cada orden con sus opciones y la salida JSON; errores con código 1 |
 
 Lentas (`-m lento`): validación sobre la (2,2)-flower de generación 7, con 10 924 nodos. Calcular la matriz de distancias tarda unos 10 s y ocupa 240 MB.

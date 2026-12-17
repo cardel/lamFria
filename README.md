@@ -36,6 +36,8 @@ lamfria robustez datos/redes/Celengs.net --ataque todos --pasos 10 --multifracta
 
 `multifractal` y `robustez` imprimen un resumen (D0, D1, D2, Dmax, Dmin, ΔD o el índice R) y escriben el detalle en JSON. Por defecto q va de -10 a 10, los radios de 1 al diámetro y SandBox usa el 40 % de los nodos como centros; BCFS y BCC usan 2N secuencias de centros, como el anexo B de la tesis, salvo que se indique `--secuencias`. `--escala caja` ajusta contra ln((2r+1)/(2d+1)) en lugar de ln(r/d); ver [docs/validacion.md](docs/validacion.md).
 
+`--trabajos N` reparte el cálculo entre N procesos (`0` o `-1` usa todos los núcleos; por defecto 1, sin procesos): la matriz de distancias por bloques de filas, BCFS y BCC por bloques de secuencias y SandBox por bloques de centros. Los órdenes y los centros aleatorios se sortean siempre en el proceso principal, así que la misma semilla da el mismo resultado, bit a bit, con cualquier número de trabajos. En la biblioteca es el argumento `trabajos=` de `matriz_distancias`, `bcfs`, `bcc`, `bcfs_y_bcc` y `sandbox`.
+
 La orden de 2021 `python3 lamfria.py --file input/karate.net -t Pajek -o Karate` corría robustez con ataques aleatorio, por grado y por centralidad, q de 0 a 10, 40 % de centros y 20 repeticiones. Su equivalente es:
 
 ```bash
@@ -84,7 +86,7 @@ La imagen parte de `python:3.12-slim`, instala el paquete, corre sin privilegios
 ## Estructura
 
 ```
-src/lamfria/   redes, generadores, distancias, ajuste, multifractal, heuristicas, robustez, cli
+src/lamfria/   redes, generadores, distancias, ajuste, multifractal, heuristicas, robustez, paralelo, cli
 tests/         pytest
 scripts/       validación analítica y reproducción de la tesis
 datos/redes/   redes de entrada (reales, generadas en 2021 y las del capítulo 4 de 2018)

@@ -113,7 +113,7 @@ def orden_multifractal(args) -> int:
     radios = _radios(args.radios)
     metodos = ["bcfs", "bcc", "sandbox"] if args.metodo == "todos" else [args.metodo]
     necesita_matriz = any(m in ("bcfs", "bcc") for m in metodos) or args.ia is not None
-    distancias = matriz_distancias(gigante) if necesita_matriz else None
+    distancias = matriz_distancias(gigante, trabajos=args.trabajos) if necesita_matriz else None
     heuristica = _centros_ia(args, gigante, distancias)
     centros = None if heuristica is None else heuristica.centros
     salida = {"red": str(args.red), "semilla": args.semilla, "resultados": []}
@@ -131,6 +131,7 @@ def orden_multifractal(args) -> int:
                 centros=centros,
                 distancias=distancias,
                 escala=args.escala,
+                trabajos=args.trabajos,
             )
         else:
             funcion = bcfs if metodo == "bcfs" else bcc
@@ -143,6 +144,7 @@ def orden_multifractal(args) -> int:
                 centros=centros,
                 distancias=distancias,
                 escala=args.escala,
+                trabajos=args.trabajos,
             )
         resumen = resultado.resumen()
         print(
@@ -177,6 +179,7 @@ def orden_robustez(args) -> int:
             "fraccion_centros": args.fraccion_centros,
             "repeticiones": args.repeticiones,
             "escala": args.escala,
+            "trabajos": args.trabajos,
         }
     opciones = {
         "genetico": {"tamano_poblacion": args.poblacion, "iteraciones": args.iteraciones},
@@ -211,6 +214,12 @@ def _comunes_multifractal(p: argparse.ArgumentParser) -> None:
     p.add_argument("--poblacion", type=int, default=200, help="población del genético (anexo B: 200)")
     p.add_argument("--iteraciones", type=int, default=250, help="iteraciones del genético o del recocido")
     p.add_argument("--semilla", type=int, default=1)
+    p.add_argument(
+        "--trabajos",
+        type=int,
+        default=1,
+        help="procesos para el cálculo (0 o -1: todos los núcleos); no cambia el resultado",
+    )
 
 
 def construir_parser() -> argparse.ArgumentParser:

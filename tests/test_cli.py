@@ -157,3 +157,20 @@ def test_radios():
     assert _radios(None) is None
     assert _radios("1:4") == [1, 2, 3, 4]
     assert _radios("1, 2,8") == [1, 2, 8]
+
+
+def test_trabajos_no_cambian_el_resultado(tmp_path):
+    red = tmp_path / "flor.txt"
+    main(["generar", "flor", "--generacion", "4", "-o", str(red)])
+    salidas = []
+    for trabajos in ("1", "2"):
+        salida = tmp_path / f"mf{trabajos}.json"
+        base = ["multifractal", str(red), "--secuencias", "6", "--repeticiones", "3", "--trabajos", trabajos]
+        assert main([*base, "-o", str(salida)]) == 0
+        salidas.append(_json(salida)["resultados"])
+        robustez = tmp_path / f"r{trabajos}.json"
+        args = ["robustez", str(red), "--ataque", "grado", "--pasos", "3", "--multifractal", "--repeticiones", "2"]
+        assert main([*args, "--trabajos", trabajos, "-o", str(robustez)]) == 0
+        salidas.append(_json(robustez)["resultados"])
+    assert salidas[0] == salidas[2]
+    assert salidas[1] == salidas[3]
