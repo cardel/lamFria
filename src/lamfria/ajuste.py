@@ -46,5 +46,6 @@ def ajuste_lineal(x, y) -> Ajuste:
     intercepto = float(ym - pendiente * xm)
     ss_res = float(np.sum((y - (pendiente * x + intercepto)) ** 2))
     ss_tot = float(np.sum((y - ym) ** 2))
-    r2 = 1.0 if ss_tot == 0.0 else 1.0 - ss_res / ss_tot
+    y_constante = ss_tot <= np.finfo(float).eps * max(1.0, float(np.sum(y * y)))
+    r2 = 1.0 if y_constante else 1.0 - ss_res / ss_tot
     return Ajuste(pendiente=pendiente, intercepto=intercepto, r2=r2, n=int(x.size))

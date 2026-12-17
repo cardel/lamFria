@@ -69,6 +69,18 @@ python scripts/reproduccion_tesis.py              # tablas 4.1 a 4.5 con el prot
 
 Qué cubre cada grupo: [docs/pruebas.md](docs/pruebas.md).
 
+## Docker e integración continua
+
+```bash
+docker build -t cardel87/lamfria:local .
+docker run --rm cardel87/lamfria:local info /app/datos/redes/karate.net
+docker run --rm -v "$PWD:/work" cardel87/lamfria:local multifractal /app/datos/redes/karate.net --metodo bcc --semilla 1 -o /work/karate.json
+```
+
+La imagen parte de `python:3.12-slim`, instala el paquete, corre sin privilegios y trae `datos/redes` en `/app/datos/redes`; el punto de entrada es `lamfria`. Para escribir resultados se monta una carpeta en `/work`.
+
+`.github/workflows/pruebas.yml` tiene cuatro trabajos: `pruebas` (ruff y pytest con cobertura), `lean` (demostraciones de `verificacion/lean/tamano-flores`, con auditoría de `sorry` y axiomas), `docker` (construye la imagen y corre la prueba de humo) y `publicar` (sube la imagen a Docker Hub en cada empuje a `main`, con los secretos `DOCKERHUB_USERNAME` y `DOCKERHUB_TOKEN`). `sonarqube.yml` analiza el código con SonarQube Community; ver [docs/calidad.md](docs/calidad.md).
+
 ## Estructura
 
 ```
@@ -91,6 +103,7 @@ La rama `version-2021` conserva el repositorio de 2021 tal como estaba, con las 
 | [docs/tesis.md](docs/tesis.md) | resumen de la tesis, diferencias entre documento y código, erratas |
 | [docs/validacion.md](docs/validacion.md) | validación analítica y reproducción de las tablas 4.1 a 4.5 |
 | [docs/pruebas.md](docs/pruebas.md) | grupos de pruebas y cómo correrlas |
+| [docs/calidad.md](docs/calidad.md) | análisis de SonarQube y cómo reproducirlo |
 
 ## Licencia
 

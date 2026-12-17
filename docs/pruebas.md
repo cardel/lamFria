@@ -27,6 +27,17 @@ uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -e '.[de
 
 Lentas (`-m lento`): validación sobre la (2,2)-flower de generación 7, con 10 924 nodos. Calcular la matriz de distancias tarda unos 10 s y ocupa 240 MB.
 
+## Fuera de pytest
+
+| Qué | Cómo | Dónde corre |
+|---|---|---|
+| Estilo | `ruff check src tests` | job `pruebas` de `pruebas.yml` |
+| Humo de Docker | `docker build -t cardel87/lamfria:ci .`, luego `info` sobre `datos/redes/karate.net` (34 nodos, 78 aristas) y `multifractal --metodo bcc --secuencias 20 --semilla 1` | job `docker` de `pruebas.yml` |
+| Demostraciones en Lean | `lake build` y `scripts/auditar.sh` en `verificacion/lean/tamano-flores/`: sin `sorry` y solo los axiomas `propext`, `Classical.choice` y `Quot.sound` | job `lean` de `pruebas.yml` |
+| Análisis estático | SonarQube Community con cobertura, puerta de calidad y hallazgos en el resumen del job; ver [calidad.md](calidad.md) | `sonarqube.yml` |
+
+Cada empuje a `main` que pasa `pruebas` y `docker` publica la imagen `cardel87/lamfria` con las etiquetas `latest` y el hash del commit.
+
 ## Reglas
 
 - Una aserción contra la tesis o contra un valor teórico no se ajusta para que pase. Si el método da otra cifra, se investiga y la diferencia se anota en [validacion.md](validacion.md) con su causa.
