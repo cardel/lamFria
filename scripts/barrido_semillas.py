@@ -104,8 +104,13 @@ def _corrida(tarea):
 
 def _estadisticos(valores) -> dict:
     v = np.asarray(valores, dtype=float)
-    return {"media": float(v.mean()), "desv": float(v.std(ddof=1)) if v.size > 1 else 0.0,
-            "min": float(v.min()), "max": float(v.max()), "n": int(v.size)}
+    return {
+        "media": float(v.mean()),
+        "desv": float(v.std(ddof=1)) if v.size > 1 else 0.0,
+        "min": float(v.min()),
+        "max": float(v.max()),
+        "n": int(v.size),
+    }
 
 
 def resumir(corridas: list[dict]) -> dict:
@@ -135,7 +140,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--tablas", default=",".join(TABLAS), help="prefijos de tabla, p. ej. 4.3,4.4; 'todas'")
     parser.add_argument("--semillas", default=f"{SEMILLAS[0]}-{SEMILLAS[-1]}")
-    parser.add_argument("--semillas-bc", default=f"{SEMILLAS_BC[0]}-{SEMILLAS_BC[-1]}", help="'' para omitir BCFS y BCC")
+    parser.add_argument(
+        "--semillas-bc", default=f"{SEMILLAS_BC[0]}-{SEMILLAS_BC[-1]}", help="'' para omitir BCFS y BCC"
+    )
     parser.add_argument("--repeticiones", type=int, default=250)
     parser.add_argument("--secuencias", type=int, default=0, help="0 = 2N, como el anexo B")
     parser.add_argument("--sin-radios", action="store_true", help="omite el barrido del radio máximo")
@@ -187,11 +194,16 @@ def main(argv=None):
         for metodo, bloque in metodos.items():
             for fila in ("D0", "D1", "D2", "D_max", "D_min"):
                 b = bloque[fila]
-                print(f"| {metodo} | {fila} | {b['tesis']} | {b['media']:.3f} | {b['desv']:.4f} | {b['min']:.3f} | {b['max']:.3f} |")
+                print(
+                    f"| {metodo} | {fila} | {b['tesis']} | {b['media']:.3f} | {b['desv']:.4f} | {b['min']:.3f} | {b['max']:.3f} |"
+                )
         radios = [c for c in corridas if c["tabla"] == tabla and c["tipo"] == "SB_radio"]
         for c in radios:
             f = c["filas"]["SB_radio"]
-            print(f"radio máx {c['radio_max']}: " + ", ".join(f"{k} {f[k]:.2f}" for k in ("D0", "D1", "D2", "D_max", "D_min")))
+            print(
+                f"radio máx {c['radio_max']}: "
+                + ", ".join(f"{k} {f[k]:.2f}" for k in ("D0", "D1", "D2", "D_max", "D_min"))
+            )
         d18 = [c["radio_max"] for c in corridas if c["tabla"] == tabla and c["tipo"] == "SB_diametro_2018"]
         if d18:
             valores, cuentas = np.unique(d18, return_counts=True)

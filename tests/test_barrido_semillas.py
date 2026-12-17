@@ -32,8 +32,21 @@ def test_diametro_2018_es_la_mayor_excentricidad_de_la_muestra():
 def test_barrido_sandbox_reproducible(tmp_path):
     b = _modulo()
     salida = tmp_path / "barrido.json"
-    argumentos = ["--tablas", "4.4", "--semillas", "1-2", "--semillas-bc", "", "--repeticiones", "2",
-                  "--sin-radios", "--procesos", "1", "--salida", str(salida)]
+    argumentos = [
+        "--tablas",
+        "4.4",
+        "--semillas",
+        "1-2",
+        "--semillas-bc",
+        "",
+        "--repeticiones",
+        "2",
+        "--sin-radios",
+        "--procesos",
+        "1",
+        "--salida",
+        str(salida),
+    ]
     b.main(argumentos)
     primera = json.loads(salida.read_text())
     b.main(argumentos)
