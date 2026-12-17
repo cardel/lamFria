@@ -79,7 +79,7 @@ docker run --rm -v "$PWD:/work" cardel87/lamfria:local multifractal /app/datos/r
 
 La imagen parte de `python:3.12-slim`, instala el paquete, corre sin privilegios y trae `datos/redes` en `/app/datos/redes`; el punto de entrada es `lamfria`. Para escribir resultados se monta una carpeta en `/work`.
 
-`.github/workflows/pruebas.yml` tiene cuatro trabajos: `pruebas` (ruff y pytest con cobertura), `lean` (demostraciones de `verificacion/lean/tamano-flores`, con auditoría de `sorry` y axiomas), `docker` (construye la imagen y corre la prueba de humo) y `publicar` (sube la imagen a Docker Hub en cada empuje a `main`, con los secretos `DOCKERHUB_USERNAME` y `DOCKERHUB_TOKEN`). `sonarqube.yml` analiza el código con SonarQube Community; ver [docs/calidad.md](docs/calidad.md).
+`.github/workflows/pruebas.yml` tiene tres trabajos: `pruebas` (ruff y pytest con cobertura), `lean` (demostraciones de `verificacion/lean/tamano-flores`, con auditoría de `sorry` y axiomas) y `docker` (construye la imagen y corre la prueba de humo). La imagen se publica en Docker Hub desde una máquina con sesión iniciada, con `scripts/publicar-imagen.sh`, que exige un árbol limpio y un commit ya subido a `origin/main` y etiqueta con `latest` y el hash corto del commit. `sonarqube.yml` analiza el código con SonarQube Community; ver [docs/calidad.md](docs/calidad.md).
 
 ## Estructura
 

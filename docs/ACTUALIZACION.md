@@ -3,7 +3,8 @@
 La librería nació como tesis de maestría en la Universidad del Valle (2018). Su
 código corría en Python 2.7 sobre SNAP 4.0, con el binario `_snap.so` copiado
 seis veces en el repositorio; en 2020 y 2021 se pasó a Python 3 una parte (solo
-SandBox y robustez), todavía sobre SNAP. Hoy ninguna de las dos corre: el
+SandBox y robustez), todavía sobre SNAP, para estudiar la relación entre
+robustez y multifractalidad; ese trabajo no se publicó. Hoy ninguna de las dos corre: el
 binario de 2018 pide símbolos de CPython 2 y `snap-stanford` no tiene versión
 para Python 3.14. Esta actualización conserva los métodos de la tesis y cambia
 lo que los rodea. El código anterior queda en `legacy/2018/` (sin SNAP
