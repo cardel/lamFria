@@ -71,5 +71,5 @@ jobs:
           grep -q '"nodos": 34' /tmp/info.txt
           grep -q '"aristas": 78' /tmp/info.txt
           docker run --rm "$IMAGEN:ci" multifractal /app/datos/redes/karate.net \
-            --metodo bcc --secuencias 20 --semilla 1 -o /work/humo.json | tee /tmp/humo.txt
+            --metodo bcc --secuencias 20 --semilla 1 -o /work/humo.json 2>&1 | tee /tmp/humo.txt
           grep -q "BCC" /tmp/humo.txt
