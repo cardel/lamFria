@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lamfria"
+version = "3.0.0"
+description = "Análisis de multifractalidad y robustez de redes complejas con algoritmos de inteligencia artificial"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "Carlos Andrés Delgado Saavedra" }]
+dependencies = [
+    "igraph>=0.11",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "networkx>=3.2",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+lamfria = "lamfria.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -m \"not lento\" --cov=lamfria --cov-report=term-missing --cov-report=xml:coverage.xml"
+markers = ["lento: redes de más de 10 000 nodos o corridas largas"]
+
+[tool.coverage.run]
+source = ["lamfria"]
+relative_files = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["legacy"]
