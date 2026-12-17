@@ -161,3 +161,19 @@ Lo que se reproduce y lo que no:
 Entre paréntesis, la cifra de la tesis; semilla 1. Las 20 cifras de D(0), D(1), D(2) y la máxima quedan a 0,02 o menos, y la mínima a 0,01 salvo en la 4.1 y la 4.4 (0,09 y 0,10). El código de 2018 no ajustaba hasta el diámetro: tomaba `snap.GetBfsFullDiam(graph, 100, False)`, la mayor distancia encontrada desde 100 nodos al azar. Emulado con las 30 semillas, ese cálculo da 8 o 9 en la 4.2 y 64 en la 4.5, que contienen la R de la tabla; en la 4.1, la 4.3 y la 4.4 da de 20 a 24, de 14 a 16 y de 9 a 11, una unidad o más por encima de R. Para que 100 nodos den R en esas tres redes, ninguno puede tener excentricidad mayor que R, y la fracción de nodos que la cumple (0,91, 0,89 y 0,87) hace esa probabilidad, con reposición, menor que 5·10⁻⁵. Las cifras de SandBox de la tesis corresponden entonces a un ajuste con radios de 1 a R, con R por debajo del diámetro; de dónde salió esa R en las tablas 4.1, 4.3 y 4.4 no lo muestra el código que se conserva.
 
 Ninguna de estas tablas valida los métodos contra un valor conocido: lo hace la sección anterior. Lo que muestra la tabla 4.5 es que la dimensión de 1,52 a 1,64 que la tesis da para la (2,2)-flower, cuyo valor analítico es 2, sale del rango del ajuste. Con radios de 1 al diámetro entran los radios grandes, donde una caja cubre casi toda la red y la curva ln Z se aplana; con radios de 4 a 16, la misma red da 1,90 a 2,13 con BCFS y BCC.
+
+### Emulación de la tesis con `--emular-2018` y `--radio-max`
+
+`scripts/reproduccion_tesis.py --radio-max N` ajusta SandBox con radios de 1 a N (sin pasar del diámetro), y `--emular-2018` usa el R de cada tabla de la sección anterior: 19, 8, 13, 8 y 64 para las tablas 4.1 a 4.5. BCFS y BCC siguen con radios de 1 al diámetro. Es una emulación. Esos R se escogieron porque reproducen la cifra de la tesis, así que la coincidencia no valida nada por sí sola; el valor por defecto sigue siendo radios de 1 al diámetro, como manda la sección 4.2 de la tesis.
+
+Corrida con `--emular-2018` (semilla 1, parámetros del anexo B, 641 s en total; salida en `salidas/reproduccion_emular_2018.json`). SandBox, tesis frente a medido:
+
+| Tabla (R) | D(0) | D(1) | D(2) | máxima | mínima | variación |
+|---|---|---|---|---|---|---|
+| 4.1 (19) | 2,95 / 2,95 | 2,75 / 2,76 | 2,51 / 2,52 | 3,14 / 3,15 | 1,46 / 1,55 | 1,68 / 1,59 |
+| 4.2 (8) | 3,32 / 3,32 | 3,31 / 3,32 | 3,31 / 3,31 | 3,35 / 3,35 | 3,25 / 3,26 | 0,10 / 0,09 |
+| 4.3 (13) | 3,36 / 3,36 | 3,28 / 3,29 | 3,22 / 3,23 | 3,46 / 3,48 | 2,94 / 2,95 | 0,52 / 0,53 |
+| 4.4 (8) | 3,51 / 3,51 | 3,12 / 3,13 | 2,67 / 2,67 | 3,60 / 3,62 | 1,50 / 1,60 | 2,10 / 2,02 |
+| 4.5 (64) | 1,52 / 1,52 | 1,48 / 1,49 | 1,44 / 1,44 | 1,64 / 1,64 | 1,13 / 1,14 | 0,51 / 0,51 |
+
+Cada celda es tesis / medido. Coincide con la tabla de R anterior: a 0,02 o menos salvo la mínima de las tablas 4.1 y 4.4 (0,09 y 0,10) y la variación que arrastra.
