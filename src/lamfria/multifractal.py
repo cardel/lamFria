@@ -27,6 +27,7 @@ import numpy as np
 
 from lamfria.ajuste import Ajuste, ajuste_lineal
 from lamfria.distancias import SIN_CAMINO, diametro, masas_por_radio, matriz_distancias
+from lamfria.paralelo import en_orden, estado, numero_trabajos, trozos
 from lamfria.redes import componente_gigante
 
 Q_POR_DEFECTO = np.arange(-10, 11, dtype=float)
@@ -154,10 +155,10 @@ def _radios(radios, d: int) -> np.ndarray:
     return valores
 
 
-def _preparar(g: ig.Graph, distancias):
+def _preparar(g: ig.Graph, distancias, trabajos: int = 1):
     gigante = componente_gigante(g)
     if distancias is None:
-        distancias = matriz_distancias(gigante)
+        distancias = matriz_distancias(gigante, trabajos=trabajos)
     elif distancias.shape != (gigante.vcount(), gigante.vcount()):
         raise ValueError("la matriz de distancias no corresponde a la componente gigante de la red")
     return gigante, distancias
@@ -231,9 +232,44 @@ def _exponentes(q, log_r, log_z, z1):
     return tau, dimensiones, r2
 
 
-def _cubrimientos(g, q, secuencias, semilla, radios, centros, distancias, escala):
+def _bloques(ordenes, tamano: int):
+    bloque = []
+    for orden in ordenes:
+        bloque.append(orden)
+        if len(bloque) == tamano:
+            yield np.stack(bloque)
+            bloque = []
+    if bloque:
+        yield np.stack(bloque)
+
+
+def _tarea_cubrimientos(ordenes: np.ndarray):
+    """Cubrimientos de un bloque de secuencias, para todos los radios.
+
+    Devuelve ``Z_r(q)``, la suma de ``mu ln mu`` y el número de cajas de cada
+    secuencia, y por radio el primer cubrimiento de menos cajas del bloque.
+    """
+    datos = estado()
+    distancias, radios, q = datos["distancias"], datos["radios"], datos["q"]
+    n = distancias.shape[0]
+    z = np.empty((len(ordenes), q.size, radios.size))
+    z1 = np.empty((len(ordenes), radios.size))
+    cajas = np.empty((len(ordenes), radios.size))
+    minimos: list[np.ndarray | None] = [None] * radios.size
+    for s, orden in enumerate(ordenes):
+        for j, radio in enumerate(radios):
+            tamanos = _cubrimiento(distancias, orden, int(radio))
+            z[s, :, j], z1[s, j] = _particion(tamanos, n, q)
+            cajas[s, j] = tamanos.size
+            if minimos[j] is None or tamanos.size < minimos[j].size:
+                minimos[j] = tamanos
+    return z, z1, cajas, minimos
+
+
+def _cubrimientos(g, q, secuencias, semilla, radios, centros, distancias, escala, trabajos=1):
     _log_escala(np.array([1.0]), 1, escala)
-    gigante, distancias = _preparar(g, distancias)
+    trabajos = numero_trabajos(trabajos)
+    gigante, distancias = _preparar(g, distancias, trabajos)
     n = gigante.vcount()
     d = diametro(distancias)
     radios = _radios(radios, d)
@@ -248,13 +284,14 @@ def _cubrimientos(g, q, secuencias, semilla, radios, centros, distancias, escala
     suma_z1 = np.zeros(radios.size)
     suma_cajas = np.zeros(radios.size)
     minimos: list[np.ndarray | None] = [None] * radios.size
-    for orden in _ordenes(n, secuencias, rng, centros):
-        for j, radio in enumerate(radios):
-            tamanos = _cubrimiento(distancias, orden, int(radio))
-            z, z1 = _particion(tamanos, n, q)
-            suma_z[:, j] += z
-            suma_z1[j] += z1
-            suma_cajas[j] += tamanos.size
+    bloques = _bloques(_ordenes(n, secuencias, rng, centros), trozos(secuencias, trabajos, 8, 64))
+    datos = {"distancias": distancias, "radios": radios, "q": q}
+    for z, z1, cajas, menores in en_orden(_tarea_cubrimientos, bloques, trabajos, datos):
+        for s in range(z.shape[0]):
+            suma_z += z[s]
+            suma_z1 += z1[s]
+            suma_cajas += cajas[s]
+        for j, tamanos in enumerate(menores):
             if minimos[j] is None or tamanos.size < minimos[j].size:
                 minimos[j] = tamanos
     contexto = {"n": n, "d": d, "radios": radios, "q": q, "secuencias": secuencias}
@@ -309,14 +346,19 @@ def bcfs(
     centros=None,
     distancias: np.ndarray | None = None,
     escala: str = "radio",
+    trabajos: int = 1,
 ) -> ResultadoMultifractal:
     """Box Covering Fixed Size (sección 4.2): promedio de ``Z_r(q)`` sobre ``T`` secuencias.
 
     ``secuencias`` es ``T``; si falta se usa ``2 N``, el 200 % del anexo B.
     ``centros`` son los que devuelve una heurística de IA: se toman primero,
     en orden aleatorio, y el resto de nodos completa el cubrimiento.
+    ``trabajos`` reparte bloques de secuencias entre procesos (``0`` o ``-1``,
+    todos los núcleos); las secuencias se sortean antes en este proceso, así
+    que con la misma semilla el resultado es el mismo con cualquier número de
+    trabajos.
     """
-    contexto, z, z1, cajas, _ = _cubrimientos(g, q, secuencias, semilla, radios, centros, distancias, escala)
+    contexto, z, z1, cajas, _ = _cubrimientos(g, q, secuencias, semilla, radios, centros, distancias, escala, trabajos)
     parametros = {"secuencias": contexto["secuencias"], "centros_dados": centros is not None, "escala": escala}
     return _resultado("BCFS", contexto, z, z1, cajas, parametros, escala)
 
@@ -331,13 +373,14 @@ def bcc(
     centros=None,
     distancias: np.ndarray | None = None,
     escala: str = "radio",
+    trabajos: int = 1,
 ) -> ResultadoMultifractal:
     """Box Covering Compact (sección 4.2): para cada radio, el cubrimiento con menos cajas.
 
     Entre las ``T`` secuencias se conserva, radio por radio, el cubrimiento de
     menor número de cajas, y ``Z_r(q)`` se calcula sobre él.
     """
-    contexto, _, _, _, minimos = _cubrimientos(g, q, secuencias, semilla, radios, centros, distancias, escala)
+    contexto, _, _, _, minimos = _cubrimientos(g, q, secuencias, semilla, radios, centros, distancias, escala, trabajos)
     parametros = {"secuencias": contexto["secuencias"], "centros_dados": centros is not None, "escala": escala}
     return _compacto(contexto, minimos, parametros, escala)
 
@@ -352,13 +395,16 @@ def bcfs_y_bcc(
     centros=None,
     distancias: np.ndarray | None = None,
     escala: str = "radio",
+    trabajos: int = 1,
 ) -> tuple[ResultadoMultifractal, ResultadoMultifractal]:
     """BCFS y BCC sobre los mismos cubrimientos, en una sola pasada.
 
     Da lo mismo que llamar a :func:`bcfs` y a :func:`bcc` con la misma semilla,
     a la mitad del costo.
     """
-    contexto, z, z1, cajas, minimos = _cubrimientos(g, q, secuencias, semilla, radios, centros, distancias, escala)
+    contexto, z, z1, cajas, minimos = _cubrimientos(
+        g, q, secuencias, semilla, radios, centros, distancias, escala, trabajos
+    )
     parametros = {"secuencias": contexto["secuencias"], "centros_dados": centros is not None, "escala": escala}
     fijo = _resultado("BCFS", contexto, z, z1, cajas, dict(parametros), escala)
     return fijo, _compacto(contexto, minimos, parametros, escala)
@@ -383,6 +429,18 @@ def _masas_desde_matriz(distancias: np.ndarray, centros: np.ndarray, radios: np.
     return np.cumsum(cuentas, axis=1)[:, radios]
 
 
+def _tarea_masas_matriz(centros: np.ndarray) -> np.ndarray:
+    datos = estado()
+    return _masas_desde_matriz(datos["distancias"], centros, datos["radios"])
+
+
+def _masas_en_paralelo(distancias: np.ndarray, centros: np.ndarray, radios: np.ndarray, trabajos: int) -> np.ndarray:
+    tamano = trozos(centros.size, trabajos)
+    tareas = (centros[i : i + tamano] for i in range(0, centros.size, tamano))
+    datos = {"distancias": distancias, "radios": radios}
+    return np.concatenate(list(en_orden(_tarea_masas_matriz, tareas, trabajos, datos)))
+
+
 def sandbox(
     g: ig.Graph,
     q=None,
@@ -394,6 +452,7 @@ def sandbox(
     centros=None,
     distancias: np.ndarray | None = None,
     escala: str = "radio",
+    trabajos: int = 1,
 ) -> ResultadoMultifractal:
     """Algoritmo SandBox (sección 4.3) sobre la componente gigante.
 
@@ -401,7 +460,10 @@ def sandbox(
     como centros; los exponentes son el promedio de las repeticiones. Con
     ``centros`` dados se hace una sola pasada con esos centros. Sin matriz de
     distancias, las masas se calculan con una búsqueda en anchura por centro.
+    ``trabajos`` reparte el cálculo de las masas entre procesos; los centros
+    se sortean antes, así que el resultado no cambia.
     """
+    trabajos = numero_trabajos(trabajos)
     gigante = componente_gigante(g)
     n = gigante.vcount()
     if distancias is not None:
@@ -424,9 +486,9 @@ def sandbox(
     pasadas = [centros] if centros is not None else [rng.choice(n, size=k, replace=False) for _ in range(repeticiones)]
     necesarios = np.unique(np.concatenate(pasadas))
     if distancias is not None:
-        masas_necesarias = _masas_desde_matriz(distancias, necesarios, radios)
+        masas_necesarias = _masas_en_paralelo(distancias, necesarios, radios, trabajos)
     else:
-        masas_necesarias = masas_por_radio(gigante, necesarios, radios)
+        masas_necesarias = masas_por_radio(gigante, necesarios, radios, trabajos=trabajos)
     todas = np.zeros((n, radios.size))
     todas[necesarios] = masas_necesarias
     log_r = _log_escala(radios, d, escala)
