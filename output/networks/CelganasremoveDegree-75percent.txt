@@ -1,3 +1,0 @@
-# Undirected graph (each unordered pair of nodes is saved once): output/networks/CelganasremoveDegree-75percent.txt
-# Nodes: 999 Edges: 0
-# NodeId	NodeId

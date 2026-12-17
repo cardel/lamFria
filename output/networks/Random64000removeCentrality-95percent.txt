@@ -1,3 +1,0 @@
-# Undirected graph (each unordered pair of nodes is saved once): output/networks/Random64000removeCentrality-95percent.txt
-# Nodes: 100 Edges: 0
-# NodeId	NodeId

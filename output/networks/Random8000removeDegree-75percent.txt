@@ -1,3 +1,0 @@
-# Undirected graph (each unordered pair of nodes is saved once): output/networks/Random8000removeDegree-75percent.txt
-# Nodes: 514 Edges: 0
-# NodeId	NodeId
