@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light dark;
+  --fondo: #faf8f6; --panel: #fff; --borde: #e7e0d8; --tinta: #1c1a18; --tenue: #6c6560;
+  --acento: #a51c30; --sobre-acento: #fff; --suelto: #a59c94;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #14110f; --panel: #191919; --borde: #38322d; --tinta: #efe9e2; --tenue: #a89f96;
+    --acento: #f07f93; --sobre-acento: #14110f; --suelto: #7d746c;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 1rem/1.55 system-ui, sans-serif; }
+header, main, footer { max-width: 1140px; margin: 0 auto; padding: 0 1.25rem; }
+header { padding-top: 2.5rem; }
+header p, .texto p { max-width: 44rem; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; }
+h2 { font-size: 1.1rem; margin: 0; }
+a { color: var(--acento); }
+.controles { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; margin: 1.25rem 0 .5rem; }
+.controles label { display: grid; gap: .25rem; font-size: .88rem; color: var(--tenue); }
+select, button, input[type=file] { font: inherit; font-size: .95rem; color: var(--tinta); background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: .5rem .75rem; max-width: 100%; }
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+#comparar { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+#estado { min-height: 1.6rem; margin: .25rem 0 .75rem; color: var(--tenue); }
+#estado.error { color: var(--acento); font-weight: 600; }
+.cuadro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 1rem 1.1rem; min-width: 0; }
+.ancho { grid-column: 1 / -1; }
+.sub { margin: .1rem 0 .6rem; color: var(--tenue); font-size: .9rem; }
+canvas { display: block; width: 100%; height: 400px; }
+svg { display: block; width: 100%; height: 300px; }
+svg text { fill: var(--tenue); font-size: 12px; }
+.rejilla { stroke: var(--borde); stroke-width: 1; }
+.guia { stroke: var(--tenue); stroke-width: 1; stroke-dasharray: 3 3; }
+.pasos { display: flex; gap: .75rem; align-items: center; margin-top: .6rem; }
+.pasos input { flex: 1; min-width: 0; accent-color: var(--acento); }
+output { min-width: 6.5rem; text-align: right; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.clave { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; padding: 0; margin: .6rem 0 0; font-size: .88rem; color: var(--tenue); }
+.clave i, #tabla i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: .4rem; }
+.gigante { background: var(--acento); }
+.suelto { background: var(--suelto); }
+.quitado { border: 1.5px solid var(--tenue); }
+.clave i.linea { width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; }
+.intacta { background: var(--tenue); }
+.actual { background: var(--acento); }
+table { width: 100%; border-collapse: collapse; margin-top: .6rem; font-size: .92rem; }
+th, td { text-align: right; padding: .3rem .25rem; border-bottom: 1px solid var(--borde); font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--tenue); font-weight: 500; }
+tr.activo td { font-weight: 700; }
+.texto { margin: 2rem 0; }
+.texto h2 { margin-top: 1.5rem; }
+pre { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: .75rem 1rem; overflow-x: auto; font-size: .88rem; }
+footer { padding-bottom: 2.5rem; }
+#globo { position: fixed; z-index: 2; pointer-events: none; background: var(--tinta); color: var(--fondo); border-radius: 6px; padding: .35rem .6rem; font-size: .85rem; white-space: pre-line; max-width: 16rem; }
+@media (max-width: 800px) { .cuadro { grid-template-columns: minmax(0, 1fr); } canvas { height: 320px; } }

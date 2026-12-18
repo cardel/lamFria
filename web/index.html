@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAMFRIA: robustez de redes complejas</title>
+<meta name="description" content="Ataca una red, mira cómo se fragmenta y mide su robustez y su multifractalidad con la librería LAMFRIA, en el navegador.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 3-5 6z' fill='none' stroke='%23a51c30'/%3E%3Cg fill='%23a51c30'%3E%3Ccircle cx='4' cy='4' r='2.5'/%3E%3Ccircle cx='12' cy='7' r='2'/%3E%3Ccircle cx='7' cy='13' r='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Cómo se rompe una red</h1>
+  <p>Escoge una red y una forma de atacarla. En cada paso se quita el 10 % de los nodos y se mide qué parte sigue conectada. Los cálculos los hace la librería <a href="https://github.com/cardel/lamFria">LAMFRIA</a> en tu navegador, sin servidor.</p>
+</header>
+
+<main>
+  <form class="controles" id="controles">
+    <label>Red
+      <select id="red">
+        <optgroup label="Redes reales">
+          <option value="karate.net">Club de karate de Zachary</option>
+          <option value="lesmis.net">Personajes de Los miserables</option>
+          <option value="football.net">Fútbol universitario</option>
+          <option value="celegans.gml">Neuronas de C. elegans</option>
+        </optgroup>
+        <optgroup label="Redes generadas">
+          <option value="libre-escala">Libre de escala, 200 nodos</option>
+          <option value="mundo-pequeno">Mundo pequeño, 200 nodos</option>
+          <option value="aleatoria">Aleatoria, 200 nodos</option>
+          <option value="flor">Flor (2,2), generación 4</option>
+        </optgroup>
+      </select>
+    </label>
+    <label>Ataque
+      <select id="ataque">
+        <option value="aleatorio">Al azar</option>
+        <option value="grado" selected>Por grado</option>
+        <option value="centralidad">Por cercanía</option>
+        <option value="intermediacion">Por intermediación</option>
+        <option value="genetico">Algoritmo genético</option>
+        <option value="recocido">Recocido simulado</option>
+      </select>
+    </label>
+    <button type="button" id="comparar">Comparar los seis</button>
+    <label class="archivo">Abrir mi red
+      <input type="file" id="archivo" accept=".net,.paj,.gml,.txt">
+    </label>
+  </form>
+  <p id="estado" role="status">Cargando Python en el navegador. La primera vez descarga unos 10 MB.</p>
+
+  <div class="cuadro">
+    <section class="panel" aria-labelledby="t-red">
+      <h2 id="t-red">La red</h2>
+      <p class="sub" id="resumen">&nbsp;</p>
+      <canvas id="lienzo" role="img" aria-label="Dibujo de la red"></canvas>
+      <div class="pasos">
+        <button type="button" id="tocar" disabled>Reproducir</button>
+        <input type="range" id="paso" min="0" max="10" value="0" disabled aria-label="Paso del ataque">
+        <output id="lectura" for="paso">0 % quitado</output>
+      </div>
+      <ul class="clave">
+        <li><i class="gigante"></i>Componente gigante</li>
+        <li><i class="suelto"></i>Desconectado de ella</li>
+        <li><i class="quitado"></i>Quitado</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="t-curva">
+      <h2 id="t-curva">Qué parte sigue conectada</h2>
+      <p class="sub">Nodos en la componente gigante, según los nodos quitados</p>
+      <svg id="curva" role="img" aria-label="Curvas de robustez por ataque"></svg>
+      <table id="tabla">
+        <thead><tr><th scope="col">Ataque</th><th scope="col">Índice R</th><th scope="col">Con 20 % quitado</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="panel ancho" aria-labelledby="t-dim">
+      <h2 id="t-dim">Cómo cambia su estructura multifractal</h2>
+      <p class="sub" id="sub-dim">Dimensiones generalizadas D(q) con SandBox, 50 repeticiones</p>
+      <svg id="dim" role="img" aria-label="Dimensiones generalizadas de la red"></svg>
+      <ul class="clave">
+        <li><i class="linea intacta"></i>Red intacta</li>
+        <li><i class="linea actual"></i>Tras el paso actual</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="texto">
+    <h2>Cómo leerlo</h2>
+    <p>El índice R de Schneider y otros (2011) promedia la componente gigante a lo largo del ataque. Un valor cercano a 0,5 indica que la red aguanta hasta el final; uno cercano a 0, que se deshace con los primeros golpes.</p>
+    <p>Una red donde D(q) es casi plana tiene la misma estructura en todas sus partes. Cuanto más cae la curva, más distintas son sus regiones densas de las dispersas. En redes de pocos nodos el ajuste usa pocos radios, así que D(q) sirve para comparar y no como valor exacto.</p>
+    <h2>Repetirlo en tu equipo</h2>
+    <p>La semilla es fija, de modo que la línea de órdenes da las mismas cifras:</p>
+    <pre id="orden"></pre>
+    <p>La librería viene de la tesis de maestría de Carlos Andrés Delgado Saavedra, <em>Librería prototipo para el análisis de multifractalidad y robustez usando técnicas de inteligencia artificial</em> (Universidad del Valle, 2018). El archivo que abras con <em>Abrir mi red</em> no sale de tu navegador.</p>
+  </section>
+</main>
+<div id="globo" hidden></div>
+<footer><a href="https://github.com/cardel/lamFria">Código en GitHub</a> · <a href="https://doi.org/10.1109/clei47609.2019.235096">Artículo</a> · <a href="https://cardel.github.io/proyectos.html">Más proyectos</a></footer>
+<script type="module" src="pagina.js"></script>
+</body>
+</html>

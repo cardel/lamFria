@@ -2,6 +2,10 @@
 
 Librería para el análisis de multifractalidad y robustez de redes complejas con algoritmos de inteligencia artificial, a partir de la tesis de maestría *Librería prototipo para el análisis de multifractalidad y robustez usando técnicas de inteligencia artificial* (Carlos Andrés Delgado Saavedra, Universidad del Valle, 2018; director Víctor Andrés Bucheli Guerrero). Esta versión reescribe la de 2018 (Python 2 y SNAP) y la de 2021 (Python 3 y SNAP, solo SandBox y robustez) sobre igraph y numpy, para Python 3.12 o posterior.
 
+**Para probarla sin instalar nada:** <https://cardel.github.io/lamFria/>. La página ataca una red paso a paso, dibuja cómo se fragmenta y compara los seis ataques, con esta misma librería corriendo en el navegador.
+
+[![Ataque por grado a la red de Los miserables](docs/pagina.png)](https://cardel.github.io/lamFria/)
+
 ## Qué hace
 
 - **Redes**: carga Pajek (`.net`, `.paj`), GML y listas de aristas de SNAP; genera (u,v)-flowers, redes libres de escala (Barabási y Albert), de mundo pequeño (Watts y Strogatz), aleatorias G(n, m), caminos y mallas, todas con semilla.
@@ -70,6 +74,16 @@ python scripts/reproduccion_tesis.py              # tablas 4.1 a 4.5 con el prot
 ```
 
 Qué cubre cada grupo: [docs/pruebas.md](docs/pruebas.md).
+
+## Página
+
+`web/` tiene la página y `web/puente.py`, que llama a la librería desde JavaScript con [Pyodide](https://pyodide.org). `scripts/armar-pagina.sh` copia la página, `src/lamfria` y las redes que ofrece en `build/pagina`. `.github/workflows/pages.yml` la publica cuando pasan las pruebas en `main`. Para verla en local:
+
+```bash
+scripts/armar-pagina.sh && python3 -m http.server -d build/pagina
+```
+
+`tests/test_pagina.py` comprueba que la página dé las mismas curvas que `lamfria robustez`.
 
 ## Docker e integración continua
 
